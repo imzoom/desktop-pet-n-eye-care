@@ -1,0 +1,36 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+  </PropertyGroup>
+
+  <!--
+    Publish as a single, self-contained .exe so end users do NOT need to install .NET.
+    The .NET runtime, the app and all animation frames are bundled into one file.
+  -->
+  <PropertyGroup>
+    <RuntimeIdentifier Condition="'$(RuntimeIdentifier)' == ''">win-x64</RuntimeIdentifier>
+    <SelfContained>true</SelfContained>
+    <PublishSingleFile>true</PublishSingleFile>
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+    <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
+    <DebugType Condition="'$(Configuration)' == 'Release'">none</DebugType>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+  </PropertyGroup>
+
+  <!--
+    Both Embed resources (for standalone single-file execution anywhere with zero files)
+    AND Content copy (for folder-based execution and customization).
+  -->
+  <ItemGroup>
+    <EmbeddedResource Include="..\animation-config.json" LogicalName="animation-config.json" />
+    <EmbeddedResource Include="..\extracted_frames\**\*.png" LogicalName="extracted_frames/%(RecursiveDir)%(Filename)%(Extension)" />
+    <Content Include="..\animation-config.json" Link="animation-config.json" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\extracted_frames\**\*.png" Link="extracted_frames\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>

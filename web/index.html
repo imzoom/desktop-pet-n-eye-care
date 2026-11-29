@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Desktop Pet - Character Studio &amp; Sword Power</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <div class="header-title">
+      <h1>
+        🤖 Desktop Pet Studio
+        <span class="badge" id="currentAnimBadge">IDLE</span>
+      </h1>
+      <p>Multi-Character Sprite System with Sword Power &amp; Autonomous Roaming</p>
+    </div>
+    <div style="display: flex; gap: 15px; align-items: center;">
+      <div style="display: flex; gap: 8px; align-items: center;">
+        <label for="charSelect" style="font-size: 0.8rem; color: var(--text-muted);">Character:</label>
+        <select id="charSelect" style="background: #1e3a8a; color: #fff; border: 1px solid var(--accent); padding: 5px 10px; border-radius: 6px; font-weight: 600;">
+          <option value="hooded-blade">🥷 Hooded Blade (Sword Master)</option>
+          <option value="robot">🤖 Robot Pet</option>
+          <option value="cyberpunk-ninja">🧬 Cyberpunk Ninja</option>
+          <option value="moss-knight">🌿 Moss Knight</option>
+          <option value="mech-bot">🦾 Mech Bot</option>
+          <option value="lantern-samurai">🏮 Lantern Samurai</option>
+        </select>
+      </div>
+      <div style="display: flex; gap: 8px; align-items: center;">
+        <label for="bgSelect" style="font-size: 0.8rem; color: var(--text-muted);">Backdrop:</label>
+        <select id="bgSelect" style="background: #334155; color: #fff; border: 1px solid var(--border); padding: 5px 10px; border-radius: 6px;">
+          <option value="bg-dark">Dark Workspace</option>
+          <option value="bg-checker">Alpha Checkerboard</option>
+          <option value="bg-desktop">Desktop Wallpaper</option>
+        </select>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Viewport Container -->
+    <div class="viewport-container">
+      <div class="viewport-toolbar">
+        <div style="display: flex; gap: 8px;">
+          <button id="btnPlayPause" class="primary" style="padding: 6px 12px;">⏸ Pause</button>
+          <button id="btnStepPrev" style="padding: 6px 10px;">⏮ Step</button>
+          <button id="btnStepNext" style="padding: 6px 10px;">Step ⏭</button>
+        </div>
+        <div style="font-size: 0.85rem; color: var(--text-muted);">
+          Frame: <strong id="lblFrame" style="color: #fff;">0 / 32</strong> |
+          Time: <strong id="lblTime" style="color: #fff;">0.0s</strong>
+        </div>
+      </div>
+
+      <div class="stage-wrapper bg-dark" id="stageWrapper">
+        <!-- 👁️ 20-20-20 Eye Health Speech Bubble Overlay -->
+        <div id="eyeHealthBubble" class="eye-health-bubble hidden">
+          <div class="eye-health-header">
+            <span id="eyeHealthTitle">🥷 Blade Master: Eye Care Stance</span>
+            <button id="btnCloseEyeBubble" class="eye-health-close" title="Dismiss break">&times;</button>
+          </div>
+          <div id="eyeHealthText" class="eye-health-body">
+            20 minutes passed! Rest your eyes from the screen — look 20 feet away into the horizon for 20 seconds to keep your sight razor sharp! 🍃
+          </div>
+          <div class="eye-health-bar-container">
+            <div id="eyeHealthBar" class="eye-health-bar"></div>
+          </div>
+          <div id="eyeHealthCountdown" class="eye-health-countdown">Looking 20ft away... 20s</div>
+        </div>
+
+        <canvas id="petCanvas" width="512" height="512"></canvas>
+        <div class="stage-hint">💡 Click character for Sword Power! Drag to move. 'C' to toggle character.</div>
+      </div>
+    </div>
+
+    <!-- Controls Panel -->
+    <div class="panel">
+      <!-- Actions Card -->
+      <div class="card">
+        <div class="card-title">
+          <span>Character Actions</span>
+          <span style="font-size: 0.75rem; color: var(--text-muted);">Click to trigger</span>
+        </div>
+        <div class="action-buttons" id="actionButtonsContainer">
+          <!-- Populated dynamically based on selected character -->
+        </div>
+        <p style="font-size: 0.75rem; color: var(--text-muted); margin-top: 8px;" id="actionHint">
+          * Note: <strong>Sword Power</strong> unleashes an emerald shockwave and returns to <strong>Idle</strong>.
+        </p>
+      </div>
+
+      <!-- Playback Settings Card -->
+      <div class="card">
+        <div class="card-title">
+          <span>Animation Settings</span>
+        </div>
+
+        <div class="form-group">
+          <div class="form-label">
+            <span>Frame Rate (FPS)</span>
+            <span id="lblFps">24 FPS</span>
+          </div>
+          <input type="range" id="sliderFps" min="1" max="60" value="24">
+        </div>
+
+        <div class="form-group">
+          <div class="form-label">
+            <span>Pet Scale</span>
+            <span id="lblScale">0.5x (Small: 256x256)</span>
+          </div>
+          <input type="range" id="sliderScale" min="0.3" max="1.5" step="0.1" value="0.5">
+        </div>
+
+        <div class="form-group">
+          <label class="checkbox-label" style="font-weight: 600; color: var(--accent);">
+            <input type="checkbox" id="chkAutonomous" checked>
+            <span>Autonomous Roaming (Random Wander, Slash, Power)</span>
+          </label>
+        </div>
+
+        <div class="form-group">
+          <label class="checkbox-label">
+            <input type="checkbox" id="chkLoop" checked>
+            <span>Loop Current Animation</span>
+          </label>
+        </div>
+
+        <div class="form-group">
+          <label class="checkbox-label">
+            <input type="checkbox" id="chkDebug">
+            <span>Show Anchor &amp; Boundary Inspection</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- 👁️ 20-20-20 Eye Health Care Card -->
+      <div class="card" style="border-left: 3px solid #10b981;">
+        <div class="card-title">
+          <span>👁️ 20-20-20 Eye Care</span>
+          <button id="btnTestEyeBreak" style="padding: 2px 8px; font-size: 0.75rem; background: #065f46; color: #a7f3d0; border: 1px solid #10b981; border-radius: 4px; cursor: pointer;">Test Alert</button>
+        </div>
+        <div class="form-group">
+          <label class="checkbox-label" style="font-weight: 600; color: #34d399;">
+            <input type="checkbox" id="chkEyeHealth" checked>
+            <span>Remind every 20 mins for eye rest</span>
+          </label>
+        </div>
+        <div style="font-size: 0.75rem; color: var(--text-muted); display: flex; justify-content: space-between; align-items: center; margin-top: 6px;">
+          <span>Next 20s Break In:</span>
+          <strong id="lblNextEyeBreak" style="color: #6ee7b7; font-family: monospace; font-size: 0.85rem;">20:00</strong>
+        </div>
+      </div>
+
+      <!-- Custom Sequence Card -->
+      <div class="card">
+        <div class="card-title">
+          <span>Custom Sequence</span>
+          <button id="btnResetSeq" style="padding: 2px 8px; font-size: 0.75rem;">Reset</button>
+        </div>
+        <div class="form-group">
+          <div class="form-label">
+            <span>Frame Index Array</span>
+          </div>
+          <input type="text" id="txtSequence" placeholder="e.g. 0, 1, 2, 3, 2, 1">
+          <button id="btnApplySeq" style="margin-top: 6px; width: 100%; padding: 6px;">Apply Sequence</button>
+        </div>
+      </div>
+
+      <!-- Inspector / Metadata Card -->
+      <div class="card">
+        <div class="card-title">
+          <span>Frame Inspector</span>
+        </div>
+        <table class="meta-table">
+          <tr>
+            <td>Character:</td>
+            <td id="metaChar">Hooded Blade</td>
+          </tr>
+          <tr>
+            <td>Active Animation:</td>
+            <td id="metaAnim">idle</td>
+          </tr>
+          <tr>
+            <td>Frame File:</td>
+            <td id="metaFile">frame_000.png</td>
+          </tr>
+          <tr>
+            <td>Ground Baseline:</td>
+            <td id="metaBaseline">y = 465 px</td>
+          </tr>
+          <tr>
+            <td>Alpha Channel:</td>
+            <td style="color: var(--success);">RGBA 32-bit (Transparent)</td>
+          </tr>
+        </table>
+      </div>
+    </div>
+  </main>
+
+  <script src="../src/animation-controller.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

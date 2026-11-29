@@ -1,0 +1,271 @@
+================================================================================
+           DESKTOP PET - COMPLETE GUIDE: HOW TO ADD NEW CHARACTERS
+================================================================================
+                    Zero-Code Dynamic Character System
+================================================================================
+
+TABLE OF CONTENTS
+--------------------------------------------------------------------------------
+ 1. Overview & Dynamic Architecture
+ 2. Folder Structure & File Conventions
+ 3. Frame Image Requirements (PNG & Transparency)
+ 4. Animation Roles & Autopilot Behavior
+ 5. Optional Configuration File (character.json)
+ 6. Step-by-Step Example Walkthrough (Adding "shadow-archer")
+ 7. How to Launch & Test
+ 8. Troubleshooting & Common Questions
+--------------------------------------------------------------------------------
+
+
+================================================================================
+1. OVERVIEW & DYNAMIC ARCHITECTURE
+================================================================================
+The Desktop Pet application features a 100% dynamic character auto-discovery
+engine. 
+
+You DO NOT need to:
+ - Edit any C# code in MainWindow.xaml or MainWindow.xaml.cs
+ - Edit any JavaScript code in web/app.js
+ - Recompile or rebuild the DesktopPet.exe executable
+
+Whenever you add a new character folder to the "extracted_frames/" directory:
+ 1. DesktopPet.exe automatically discovers it on startup.
+ 2. Registers all animation states and frame sequences into memory.
+ 3. Dynamically adds the character into the right-click "Switch Character" menu.
+ 4. Automatically hooks up autonomous roaming, action triggers, and hotkeys.
+ 5. Adapts eye-health alert themes and speech bubbles to the character's style.
+
+
+================================================================================
+2. FOLDER STRUCTURE & FILE CONVENTIONS
+================================================================================
+All companion characters live in the "extracted_frames/" directory:
+
+extracted_frames/
+└── <character-id>/
+    ├── character.json         <-- Optional metadata & configuration file
+    ├── idle/                  <-- Required: Default resting stance
+    │   ├── frame_000.png
+    │   ├── frame_001.png
+    │   └── ...
+    ├── run/ (or walk/march)   <-- Locomotion: Moving across screen
+    │   ├── frame_000.png
+    │   └── ...
+    ├── attack/ (or slash)     <-- Combat/action animation
+    │   ├── frame_000.png
+    │   └── ...
+    └── jump/                  <-- Optional: Leap jump animation
+        ├── frame_000.png
+        └── ...
+
+NAMING RULES:
+ - Character folder name: Use lowercase letters and hyphens (e.g., "shadow-archer",
+   "frost-mage", "fire-dragon").
+ - Animation subfolder names: Use standard lowercase action words (e.g., "idle",
+   "walk", "run", "attack", "slash", "laser", "roll", "jump", "hurt", "death").
+ - Frame image files: Name sequentially, e.g. "frame_000.png", "frame_001.png", etc.
+
+
+================================================================================
+3. FRAME IMAGE REQUIREMENTS (PNG & TRANSPARENCY)
+================================================================================
+For best visual appearance and smooth animations, adhere to these guidelines:
+
+ 1. File Format:
+    - 32-bit RGBA PNG files with true alpha transparency.
+    - Transparent background (ensure there is no solid black, white, or green box).
+
+ 2. Dimensions & Consistency:
+    - Every frame within the character should ideally share the same width and height
+      (e.g., all 256x256, all 384x384, or all 512x512).
+    - If frames are different sizes, keep the ground contact point (character's feet)
+      centered and at the same baseline Y coordinate to avoid jitter.
+
+ 3. Frame Rate Recommendation:
+    - Normal actions / Idle: 10 to 14 FPS (8 - 16 frames per animation).
+    - High-speed sprints / Runs: 14 to 18 FPS.
+
+
+================================================================================
+4. ANIMATION ROLES & AUTOPILOT BEHAVIOR
+================================================================================
+The auto-discovery engine categorizes animations into roles automatically:
+
+1. IDLE (Resting Stance):
+   - Named: "idle"
+   - Behavior: Loops continuously when the pet is sitting still on your desktop.
+   - Requirement: Every character should have an "idle" folder.
+
+2. LOCOMOTION (Moving):
+   - Named: "run", "walk", "march", "fly", or "glide"
+   - Behavior: Loops when the pet autonomously moves between points on your screen.
+   - Priority: If multiple exist, you can specify your preferred one in character.json
+     (default priority: run -> walk -> march -> fly).
+
+3. ACTIONS & POWER MOVES (ANY CUSTOM NAME):
+   - Named: Literally ANY folder name you choose, e.g. "roll", "fire", "backflip",
+     "slash", "laser", "cannon", "spell", "dance", "teleport", "heal", "shield", etc.
+   - Behavior: Plays once and automatically transitions smoothly back to "idle".
+   - How it works dynamically:
+     * Autonomous Roaming: The pet randomly picks from ALL available action folders
+       and performs them automatically as it wanders your desktop!
+     * Spacebar / Click: Triggers the Primary Action.
+     * 'A' Key: Triggers the Secondary Action.
+     * Right-Click Context Menu:
+       - Primary Action: Displayed as top-level item with matching icon & name.
+       - Secondary Action: Displayed as top-level item with matching icon & name.
+       - "🎬 More Actions" Submenu: Dynamically lists EVERY other action folder
+         (roll, fire, backflip, etc.) with custom icons. You can click any action
+         to trigger it on command!
+     * Web Studio Simulator: Generates a dedicated interactive button for every
+       single custom action folder automatically!
+
+4. SPECIAL ACTION BEHAVIORS:
+   - "jump" or "*flip*": Automatically triggers physical upward hopping physics across screen.
+   - "roll": Automatically performs physical ground-glide slide along your taskbar.
+   - "death" / "shutdown": Holds the defeat frame for 2 seconds before standing back up.
+
+
+================================================================================
+5. OPTIONAL CONFIGURATION FILE (character.json)
+================================================================================
+Placing a "character.json" file inside your character's folder allows full
+customization of name, facing, colors, and behaviors.
+
+--- FULL JSON SCHEMA & EXAMPLE ---
+
+{
+  "name": "Shadow Archer",
+  "description": "Silent ranger of the twilight groves",
+  "facing": "right",
+  "themeColor": "#8b5cf6",
+  "fps": 12,
+  "locomotionAnimation": "run",
+  "primaryAction": "shoot",
+  "secondaryAction": "roll",
+  "eyeHealthHeader": "🏹 Shadow Archer: Eye Rest Stance",
+  "eyeHealthQuote": "Rest your eyes 20 feet away into the horizon for 20 seconds! 🍃"
+}
+
+--- FIELD BREAKDOWN ---
+
+* "name" (string):
+  The display name shown in menus and alerts (e.g. "Shadow Archer").
+  If omitted, deduced automatically from folder name (e.g. "shadow-archer" -> "Shadow Archer").
+
+* "facing" ("left" | "right"):
+  CRITICAL: Specifies the direction your original source artwork is naturally facing.
+  - Set "right" if your raw sprite frames face RIGHT (all 6 built-in characters face RIGHT).
+  - Set "left" if your raw sprite frames face LEFT.
+  The pet engine uses this to flip the sprite when changing walking directions, ensuring
+  the pet always walks forward and fires actions in the direction it is facing!
+
+* "themeColor" (string hex):
+  Accent color used for eye-health speech bubbles, UI borders, and alert timers.
+  Examples: "#10b981" (Emerald), "#38bdf8" (Sky Blue), "#f59e0b" (Amber), "#ef4444" (Red).
+
+* "locomotionAnimation" (string):
+  Which animation folder to use for roaming across screen (e.g. "walk", "run", "march").
+  If omitted, automatically defaults to "run" or "walk".
+
+* "primaryAction" (string):
+  The main attack/power move triggered by Spacebar or canvas click (e.g. "shoot").
+  If omitted, uses the first non-idle action found.
+
+* "secondaryAction" (string):
+  The secondary move triggered by pressing the 'A' key (e.g. "roll", "parry").
+
+* "eyeHealthHeader" (string):
+  Custom title displayed on the 20-20-20 eye care speech bubble popup.
+
+* "eyeHealthQuote" (string):
+  Custom inspirational message quote reminding you to look 20 feet away.
+
+
+================================================================================
+6. STEP-BY-STEP EXAMPLE WALKTHROUGH
+================================================================================
+Let's add a new character called "fire-wizard":
+
+STEP 1: Create the directory structure:
+  extracted_frames/fire-wizard/
+  extracted_frames/fire-wizard/idle/
+  extracted_frames/fire-wizard/walk/
+  extracted_frames/fire-wizard/fireball/
+  extracted_frames/fire-wizard/teleport/
+
+STEP 2: Put PNG frames inside each folder:
+  extracted_frames/fire-wizard/idle/frame_000.png ... frame_007.png
+  extracted_frames/fire-wizard/walk/frame_000.png ... frame_007.png
+  extracted_frames/fire-wizard/fireball/frame_000.png ... frame_009.png
+  extracted_frames/fire-wizard/teleport/frame_000.png ... frame_005.png
+
+STEP 3: Create extracted_frames/fire-wizard/character.json:
+{
+  "name": "Fire Wizard",
+  "facing": "right",
+  "themeColor": "#f97316",
+  "locomotionAnimation": "walk",
+  "primaryAction": "fireball",
+  "secondaryAction": "teleport",
+  "eyeHealthHeader": "🔥 Fire Wizard: Arcane Eye Cool",
+  "eyeHealthQuote": "Even the brightest flame must dim. Look 20 feet away for 20 seconds! ✨"
+}
+
+STEP 4: Run DesktopPet.exe!
+  Double click "publish/DesktopPet.exe" or "Run-DesktopPet.bat".
+  Right click on the pet -> "Switch Character" -> "Fire Wizard" is right there!
+
+
+================================================================================
+7. HOW TO LAUNCH & TEST
+================================================================================
+
+1. STANDALONE WINDOWS APP:
+   - Double click "publish\DesktopPet.exe" or "Run-DesktopPet.bat".
+   - Right-click anywhere on the pet to open context menu.
+   - Go to "Switch Character" -> Your new character is listed immediately.
+   - Press 'C' key on keyboard to cycle through characters.
+   - Press 'Space' to trigger primary action.
+   - Press 'A' to trigger secondary action.
+   - Press 'R' to test walking / running.
+
+2. WEB SIMULATOR & STUDIO:
+   - Run in terminal:
+     node src/extractor.js
+     (This automatically auto-discovers your new folder and adds it to animation-config.json)
+   - Start the server:
+     node server.js
+   - Open browser:
+     http://localhost:3000
+   - Select your new character from the top dropdown!
+
+
+================================================================================
+8. TROUBLESHOOTING & COMMON QUESTIONS
+================================================================================
+
+Q1: My character walks backwards! How do I fix it?
+A: Check the character's natural facing in your original PNG files:
+   - If the raw image faces LEFT, add `"facing": "left"` to character.json.
+   - If the raw image faces RIGHT, add `"facing": "right"` to character.json.
+
+Q2: My character is jittery or bouncing up and down during animations.
+A: This happens if frames are cropped with differing heights or padding.
+   Make sure all frames share the same canvas size (e.g. 256x256) and the feet
+   touch the same baseline across all frames.
+
+Q3: My character does not appear in the menu.
+A: Verify that:
+   1. The character folder is directly inside "extracted_frames/".
+   2. The subfolders have at least one valid ".png" file inside them.
+   3. The folder name is not "idle", "kick", "punch", or "run" (these are reserved legacy names).
+
+Q4: Do I need to run "dotnet build" or install Visual Studio / .NET?
+A: NO! The standalone DesktopPet.exe dynamically scans the disk folder on every
+   startup. As long as "extracted_frames/<character>" exists in the folder
+   alongside the app, it loads automatically with zero compilation.
+
+================================================================================
+                           END OF DOCUMENTATION
+================================================================================
